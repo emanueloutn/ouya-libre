@@ -1,0 +1,36 @@
+{
+  "upstream": "d6e2e9dedd372c98c709430ebf48f05a59af6a7a",
+  "upstream_version": "0.9.1",
+  "local_version": "0.9.7",
+  "preserved_local_files": [
+    "src\\org\\ouyalibre\\tv\\IptvActivity.java",
+    "src\\org\\ouyalibre\\tv\\Item.java",
+    "src\\org\\ouyalibre\\tv\\LibraryActivity.java",
+    "src\\org\\ouyalibre\\tv\\LibrarySource.java",
+    "src\\org\\ouyalibre\\tv\\LinkLibrary.java",
+    "src\\org\\ouyalibre\\tv\\LinkSource.java",
+    "src\\org\\ouyalibre\\tv\\MainActivity.java",
+    "src\\org\\ouyalibre\\tv\\Net.java",
+    "src\\org\\ouyalibre\\tv\\OkExternalLinks.java",
+    "src\\org\\ouyalibre\\tv\\OkSource.java",
+    "src\\org\\ouyalibre\\tv\\Playable.java",
+    "src\\org\\ouyalibre\\tv\\PublicPageLinks.java",
+    "src\\org\\ouyalibre\\tv\\ResultAdapter.java",
+    "src\\org\\ouyalibre\\tv\\Stream.java",
+    "src\\org\\ouyalibre\\tv\\Ui.java",
+    "src\\org\\ouyalibre\\tv\\UqloadDiscovery.java",
+    "src\\org\\ouyalibre\\tv\\UqloadSource.java",
+    "src\\org\\ouyalibre\\tv\\WebSource.java",
+    "assets\\en.json",
+    "tests\\AutomaticUqloadTest.java",
+    "tests\\LinkLibraryTest.java",
+    "tests\\ListNavigationTest.java",
+    "tests\\NestedOkTest.java",
+    "tests\\UqloadPlaybackTest.java",
+    "tests\\UqloadSourceTest.java"
+  ],
+  "protected_hashes": {
+    "src/org/ouyalibre/tv/PlayerActivity.java": "2efd7be5ffe92c5ab6339eca0815ab5dab4bbb559ca92c5d0237912b95d8df02",
+    "src/org/ouyalibre/tv/EngineVideoView.java": "e3d3a3264ce04beede39612c536c717c719ce0dcce115ae4341e9b1167ab17fa"
+  }
+}

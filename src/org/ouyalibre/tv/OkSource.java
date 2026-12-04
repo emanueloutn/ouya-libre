@@ -14,7 +14,7 @@ public final class OkSource implements PagedSource {
   if(page<1||page>4)return Collections.emptyList();List<Item> merged=new ArrayList<Item>();Set<String> seen=new HashSet<String>();for(String variant:SearchQuery.catalogVariants(q)){try{for(Item item:searchOne(variant))if(seen.add(item.id))merged.add(item);}catch(Exception e){if(merged.isEmpty())throw e;break;}}int first=(page-1)*16;return first>=merged.size()?Collections.<Item>emptyList():new ArrayList<Item>(merged.subList(first,Math.min(first+16,merged.size())));
  }
  private List<Item> searchOne(String q)throws Exception{
-  final String query=q;List<Item> all=payload("https://ok.ru/video/search?st.cmd=anonymVideo&st.ft=search&st.m=SEARCH&st.gsq="+Net.enc(q),new Parser<List<Item>>(){public List<Item> parse(String html)throws Exception{return parseSearch(html,query);}});
+  final String query=q;List<Item> all=payload("https://ok.ru/video/search/"+Net.enc(q).replace("+","%20"),new Parser<List<Item>>(){public List<Item> parse(String html)throws Exception{return parseSearch(html,query);}});
   return all;
  }
  static List<Item> parseSearch(String html,String query)throws Exception{
@@ -26,21 +26,32 @@ public final class OkSource implements PagedSource {
    for(int n=0;n<rows.length()&&out.size()<30;n++){
     JSONObject card=rows.optJSONObject(n);if(card==null)continue;JSONObject movie=card.optJSONObject("movie");if(movie==null||movie.optBoolean("blocked"))continue;
     String title=movie.optString("title",card.optString("name")),id=movie.optString("id");String u="https://ok.ru/video/"+id;
-    if(!accepts(u)||!matches(title,query))continue;
+    if(!matches(title,query))continue;
+    String origin=accepts(u)?u:"https://ok.ru/video/search?st.gsq="+Net.enc(query);out.addAll(OkExternalLinks.extract(card,title,origin,query));
+    if(!accepts(u))continue;
     String lang=language(title);long seconds=movie.optLong("duration")/1000;
     Item item=new Item("OK.ru · vídeo público",id,title,"Duración: "+(seconds/60)+" min. Idioma indicado por el título, sin comprobar el audio.",lang,u);
-    if(!item.related())out.add(item);
+    if(!item.related()||SearchRanker.requestedRelated(query))out.add(item);
    }
   }
   if(!found)throw new Exception("OK.ru no devolvió una búsqueda pública reconocible; puede requerir acceso o haber cambiado la página.");
   Collections.sort(out,new Comparator<Item>(){public int compare(Item a,Item b){return Boolean.valueOf(b.language.contains("latino")).compareTo(Boolean.valueOf(a.language.contains("latino")));}});return out;
  }
- static String normalize(String s){return java.text.Normalizer.normalize(s.toLowerCase(Locale.US),java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","").replaceAll("[^a-z0-9]+"," ").trim();}
+ static String normalize(String s){return SearchRanker.normalize(s);}
  static boolean matches(String title,String query){return SearchQuery.matches(title,query);}
  static String language(String title){String t=normalize(title);return t.contains("latino")?"Español latino (según título)":t.contains("subtit")||t.contains("vose")?"Subtitulado (según título)":t.contains("espanol")||t.contains("castellano")?"Español (según título)":"";}
  public List<Stream> resolve(Item item)throws Exception{
+  if(UqloadSource.accepts(item.url))return new UqloadSource().resolve(item);
   if(!accepts(item.url))throw new Exception("Enlace de OK.ru no reconocido");
-  return payload(item.url,new Parser<List<Stream>>(){public List<Stream> parse(String html)throws Exception{return parseStreams(html);}});
+  return payload(item.url,new Parser<List<Stream>>(){public List<Stream> parse(String html)throws Exception{return parseStreams(html,item);}});
+ }
+ public List<Item> externalReferences(final Item item,final String query)throws Exception{
+  if(!accepts(item.url))return Collections.emptyList();
+  return payload(item.url,new Parser<List<Item>>(){public List<Item> parse(String html)throws Exception{
+   Matcher options=Pattern.compile("data-options=\"([^\"]+)\"").matcher(html);
+   while(options.find()){String raw=Html.fromHtml(options.group(1)).toString();if(!raw.contains("\"flashvars\""))continue;JSONObject flash=new JSONObject(raw).optJSONObject("flashvars");if(flash==null)continue;Object value=flash.opt("metadata");JSONObject meta=value instanceof JSONObject?(JSONObject)value:value instanceof String?new JSONObject((String)value):null;if(meta==null)continue;JSONObject movie=meta.optJSONObject("movie");if(movie==null)continue;if(!"OK".equals(movie.optString("status")))throw new Exception("El resultado requiere acceso o no está disponible públicamente");String title=movie.optString("title",item.title);return OkExternalLinks.extract(meta,title,item.url,query);}
+   throw new Exception("No hay metadatos públicos reconocibles en el resultado de OK.ru");
+  }});
  }
  interface Parser<T>{T parse(String html)throws Exception;}
  /** Stop after a complete, validated public JSON attribute; ignore the unrelated page tail. */
@@ -52,7 +63,8 @@ public final class OkSource implements PagedSource {
    }return parser.parse(out.toString("UTF-8"));
   }catch(java.io.EOFException cut){return parser.parse(out.toString("UTF-8"));}finally{c.disconnect();}
  }
- static List<Stream> parseStreams(String html)throws Exception{
+ static List<Stream> parseStreams(String html)throws Exception{return parseStreams(html,null);}
+ static List<Stream> parseStreams(String html,Item parent)throws Exception{
   Matcher m=Pattern.compile("data-options=\"([^\"]+)\"").matcher(html);
   while(m.find()){
    String raw=Html.fromHtml(m.group(1)).toString();if(!raw.contains("\"flashvars\""))continue;
@@ -67,6 +79,7 @@ public final class OkSource implements PagedSource {
     out.add(new Stream("OK.ru · "+label,url));
    }
    String hls=meta.optString("hlsManifestUrl");if(out.isEmpty()&&hls.length()>0){Net.safe(hls);out.add(new Stream("OK.ru · HLS automático",hls));}
+   if(parent!=null)for(Item link:OkExternalLinks.extract(meta,movie.optString("title",parent.title),parent.url,parent.title))out.add(new Stream("Uqload · enlace publicado en OK.ru",link));
    if(!out.isEmpty())return out;
   }
   throw new Exception("No hay fuentes públicas de OK.ru; el vídeo puede estar retirado, restringido o requerir acceso.");

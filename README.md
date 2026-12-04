@@ -1,4 +1,36 @@
-# OuyaLibre 0.9.1 alpha — OUYA / Android 4.1
+# OuyaLibre 0.10.0-alpha6 — OUYA / Android 4.1.2
+
+Pre-release on `codex/0.10.0-alpha-search`; package `org.ouyalibre.tv`, versionCode **26**.
+
+[Download APK / Descargar APK](https://github.com/emanueloutn/ouya-libre/releases/tag/v0.10.0-alpha6)
+
+Install over the previous app without uninstalling to retain lists, favorites and history.
+This remains experimental. [Startup fixes](docs/STARTUP-0.10.0-alpha6.md) ·
+[HLS seeking](docs/SEEK-0.10.0-alpha5.md) · [Search comparison](docs/BENCHMARK-0.10.0-pass1.md).
+
+## Novedades / Changes
+
+- Rutube: catálogo público, paginación y resolución independiente; acceso y reproducción real comprobados en OUYA.
+- Clasificación por título, idioma declarado y año; normalización Unicode; idioma desconocido permitido y señalado; opción de español estricto.
+- Modos rápida, amplia y profunda en el menú lateral; límites de 16/36/60 comprobaciones por fuente y presupuestos de 12/18/25 segundos.
+- Caché SQLite de metadatos con caducidad; cada resultado vuelve a comprobarse. Descubrimiento adicional de Open Graph, JSON-LD VideoObject, video/source y URLs canónicas.
+- Se conserva el descubrimiento automático de Uqload desde páginas, iframes y descripciones; se deduplican sus dominios `.com`/`.vc` sin perder la página de origen.
+- Se conserva la lista compacta, mando, posición de navegación, IPTV, subtítulos, volumen, historial, favoritos, reanudación y las bibliotecas nativas de LibVLC. La interfaz del reproductor incorpora las correcciones de mando, saltos HLS y apertura documentadas.
+
+**English:** adds public Rutube search/resolution, Unicode relevance ranking,
+explicit/unknown language handling, bounded search modes, expiring metadata cache,
+additional declared media discovery and clearer access/container evidence. Native decoder configuration is preserved; playback controls, HLS seeking and startup were updated. Dailymotion is not enabled: anonymous media
+checks succeeded, but native playback received HTTP 403. Other investigated video
+engines are not advertised as operational without a demonstrated resolver.
+
+See [technical scope and limits](docs/SEARCH-0.10.0.md), [release notes](RELEASE-NOTES.md)
+and [verification](VERIFICATION.md). Unknown language is not verified Spanish audio;
+media accessibility is not a codec or playback guarantee. A real outside-OK Uqload
+success remains unproven; cross-domain fixture tests are reported separately.
+
+---
+
+# Previous 0.9.1 guide / Guía histórica
 
 [Download APK / Descargar APK](https://github.com/emanueloutn/ouya-libre/releases/tag/v0.9.1-alpha) · [Ko-fi](https://ko-fi.com/enmanuelyepez) · [PayPal](https://paypal.me/EnmanuelFYepez)
 
@@ -60,7 +92,7 @@ Windows, JDK 17 or 21, Android SDK platform 35/build-tools 35.0.0:
 .\build.ps1 -Sdk E:\SDK -Jdk 'C:\Program Files\Android\Android Studio\jbr'
 ```
 
-The first build downloads the unchanged pinned LibVLC kit from release v0.8.1-alpha if native libraries are absent, verifies its SHA-256, and unpacks the binaries, bindings, license notices and upstream Android source archive. The complete source ZIP attached to the release already contains those files and builds without that download. The APK is written in the parent directory. A new local signing key is generated under `signing/`; it cannot update the maintainer-signed APK. The maintainer's private signing key is not distributed.
+The first build downloads the unchanged pinned LibVLC kit from release v0.8.1-alpha if native libraries are absent, verifies its SHA-256, and unpacks the binaries, bindings, license notices and upstream Android source archive. The complete source ZIP attached to the release already contains those files and builds without that download. The APK is written in the parent directory. The build requires an existing key at `signing/prototype.keystore`; it never generates a replacement maintainer key. For a fresh local clone, create your own RSA keystore first (store/key password `android`, compatible with the sample build script). A separately signed copy cannot update the maintainer-signed APK. The maintainer's private signing key is not distributed.
 
 Own application code: MIT. Dependencies retain their original licenses; see [THIRD-PARTY.md](THIRD-PARTY.md) and `third-party/`. The separate VLC application's GPL interface is not incorporated.
 

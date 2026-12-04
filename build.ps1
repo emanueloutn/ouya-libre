@@ -37,8 +37,8 @@ $aligned = Join-Path $build 'aligned.apk'
 CheckExit
 $key = Join-Path $root 'signing\prototype.keystore'
 New-Item -ItemType Directory -Force (Join-Path $root 'signing') | Out-Null
-if (!(Test-Path $key)) { & "$Jdk\bin\keytool.exe" -genkeypair -keystore $key -storepass android -keypass android -alias ouyalibre -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=OUYA Libre Prototype'; CheckExit }
-$apk = Join-Path $root '..\OuyaLibre-0.9.1.apk'
+if (!(Test-Path $key)) { throw 'Existing maintainer signing key is required; no replacement is generated.' }
+$apk = Join-Path $root '..\OuyaLibre-0.10.0-alpha.apk'
 & "$Jdk\bin\java.exe" -jar "$bt\lib\apksigner.jar" sign --ks $key --ks-pass pass:android --key-pass pass:android --v1-signing-enabled true --v2-signing-enabled true --out $apk $aligned
 CheckExit
 & "$Jdk\bin\java.exe" -jar "$bt\lib\apksigner.jar" verify --verbose --min-sdk-version 16 $apk

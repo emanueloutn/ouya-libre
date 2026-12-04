@@ -1,0 +1,11 @@
+package org.ouyalibre.tv;
+import android.app.*;import android.os.*;import android.content.*;import java.util.*;
+public final class NewProviderPlaybackTest extends Instrumentation {
+ private Activity activity;
+ public void onCreate(Bundle b){super.onCreate(b);start();}
+ private Object field(Object o,String n)throws Exception{java.lang.reflect.Field f=o.getClass().getDeclaredField(n);f.setAccessible(true);return f.get(o);}
+ public void onStart(){Bundle result=new Bundle();StringBuilder log=new StringBuilder();try{Net.init(getTargetContext().getAssets().open("cacert.pem"));for(Source source:new Source[]{new RutubeSource(),new DailymotionSource()}){try{
+  Item chosen=null;for(Item item:source.search("Big Buck Bunny"))if(SearchQuery.matches(item.title,"Big Buck Bunny")){chosen=item;break;}if(chosen==null)throw new Exception("No relevant public item");
+  List<Stream> streams=source.resolve(chosen);Intent intent=new Intent(getTargetContext(),PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);intent.putExtra("item",chosen.json().toString());intent.putExtra("stream",streams.get(0).url);activity=startActivitySync(intent);EngineVideoView video=(EngineVideoView)field(activity,"video");long deadline=System.currentTimeMillis()+45000;while(video.getCurrentPosition()<1000&&System.currentTimeMillis()<deadline)Thread.sleep(250);Thread.sleep(6000);org.videolan.libvlc.MediaPlayer player=(org.videolan.libvlc.MediaPlayer)field(video,"player");if(player==null)throw new Exception("No native player");org.videolan.libvlc.Media media=player.getMedia();try{org.videolan.libvlc.Media.Stats stats=media.getStats();log.append(source.name()+" position="+video.getCurrentPosition()+" frames="+stats.displayedPictures+" audio="+stats.decodedAudio+" url="+chosen.url+"\n");if(stats.displayedPictures<=0||stats.decodedAudio<=0)throw new Exception("No physical audio/video proof");log.append("PASS PHYSICAL "+source.name()+"\n");}finally{media.release();}
+ }catch(Throwable e){log.append("FAIL PHYSICAL "+source.name()+" "+e+"\n");}finally{if(activity!=null){runOnMainSync(new Runnable(){public void run(){activity.finish();}});activity=null;Thread.sleep(2000);}}}}catch(Throwable e){log.append("FAIL "+e);}result.putString("stream",log.toString());finish(0,result);}
+}

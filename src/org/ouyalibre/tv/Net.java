@@ -9,7 +9,8 @@ import java.util.*;
 
 public final class Net {
  private static final ThreadLocal<Long> probeDeadline=new ThreadLocal<Long>();
- public static void beginProbeBudget(){probeDeadline.set(System.nanoTime()+12000000000L);}
+ public static void beginProbeBudget(){beginProbeBudget(12);}
+ public static void beginProbeBudget(int seconds){probeDeadline.set(System.nanoTime()+seconds*1000000000L);}
  public static void endProbeBudget(){probeDeadline.remove();}
  public static void checkBudget()throws IOException{if(Thread.currentThread().isInterrupted())throw new InterruptedIOException("Solicitud cancelada");Long end=probeDeadline.get();if(end!=null&&System.nanoTime()>=end.longValue())throw new SocketTimeoutException("Tiempo de comprobación agotado");}
  public static int boundedTimeout(int normal)throws IOException{checkBudget();Long end=probeDeadline.get();if(end==null)return normal;long remaining=(end.longValue()-System.nanoTime())/1000000L;return (int)Math.max(1,Math.min(normal,remaining/2));}
